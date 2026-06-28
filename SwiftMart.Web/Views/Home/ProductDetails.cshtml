@@ -1,0 +1,64 @@
+@model ProductDto
+
+<form method="post">
+    <input asp-for="ProductId" hidden />
+    <div class="pt-4">
+        <div class="card container shadow border-0 p-0" style="max-width: 900px; border-radius: var(--border-radius); overflow: hidden;">
+            <div class="card-header text-light row py-3 m-0" style="background-color: var(--primary-violet) !important; border-radius: 0px;">
+                <div class="col-12 col-md-8">
+                    <h1 class="text-white h3 mb-0 fw-bold">@Model.Name</h1>
+                </div>
+                <div class="col-12 col-md-4 text-md-end mt-2 mt-md-0">
+                    <h1 class="text-warning h3 mb-0 fw-bold">@string.Format("{0:c}", Model.Price)</h1>
+                </div>
+            </div>
+            
+            <div class="card-body p-4 bg-white">
+                <div class="container p-0">
+                    <div class="row">
+                        <!-- Image Column -->
+                        <div class="col-12 col-lg-5 text-center mb-3 mb-lg-0">
+                            <img src="@Model.ImageUrl" style="border-radius: 12px; max-height: 350px; object-fit: cover;" width="100%" class="shadow-sm border" />
+                        </div>
+                        
+                        <!-- Details Column -->
+                        <div class="col-12 col-lg-7 d-flex flex-column justify-content-between">
+                            <div>
+                                <span class="badge bg-light text-dark border mb-3 px-3 py-2 fw-semibold" style="font-size: 13px;">@Model.CategoryName</span>
+                                <div class="text-secondary" style="font-size: 15px; line-height: 1.6;">
+                                    @Html.Raw(Model.Description)
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <label class="form-label fw-bold text-dark mb-1" style="font-size: 14px;">Quantity</label>
+                                <div style="max-width: 150px;">
+                                    <input asp-for="Count" class="form-control text-center fw-bold" style="border-radius: 8px; border: 1px solid #cbd5e1; height: 42px;" type="number" min="1" />
+                                </div>
+                                <span asp-validation-for="Count" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer row border-0 bg-light p-3 m-0 gap-2 gap-md-0">
+                <div class="col-12 col-md-6">
+                    <a asp-action="Index" class="btn btn-outline-secondary w-100 fw-bold py-2 rounded-pill">
+                        <i class="bi bi-arrow-left"></i> Back to List
+                    </a>
+                </div>
+                <div class="col-12 col-md-6">
+                    <button type="submit" class="btn btn-checkout w-100 fw-bold py-2 rounded-pill m-0">
+                        <i class="bi bi-cart-plus-fill"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
+

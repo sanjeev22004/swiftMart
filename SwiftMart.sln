@@ -1,0 +1,69 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.6.33606.364
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "FrontEnd", "FrontEnd", "{9DBEDFC7-6695-43A2-A386-869558CE9FCA}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Gateway", "Gateway", "{D844D97F-14F9-4A40-9C15-68170C55DFF7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Services", "Services", "{ADB819A7-64B4-4AFF-BA2B-69EFB3F6577A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SwiftMart.Web", "SwiftMart.Web\SwiftMart.Web.csproj", "{B7012943-4F4D-4DEA-B93D-63F446118BC1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SwiftMart.Services.AuthAPI", "SwiftMart.Services.AuthAPI\SwiftMart.Services.AuthAPI.csproj", "{98180658-F43A-479A-8F03-AA6F1829D38A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SwiftMart.Services.ProductAPI", "SwiftMart.Services.ProductAPI\SwiftMart.Services.ProductAPI.csproj", "{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SwiftMart.Services.ShoppingCartAPI", "SwiftMart.Services.ShoppingCartAPI\SwiftMart.Services.ShoppingCartAPI.csproj", "{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SwiftMart.Services.OrderAPI", "SwiftMart.Services.OrderAPI\SwiftMart.Services.OrderAPI.csproj", "{8DC40FF4-5BD2-4961-836E-7B418DEED3B9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SwiftMart.GatewaySolution", "SwiftMart.GatewaySolution\SwiftMart.GatewaySolution.csproj", "{7C0491EC-ABCA-4076-8C83-034DC2CEB825}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B7012943-4F4D-4DEA-B93D-63F446118BC1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B7012943-4F4D-4DEA-B93D-63F446118BC1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B7012943-4F4D-4DEA-B93D-63F446118BC1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B7012943-4F4D-4DEA-B93D-63F446118BC1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98180658-F43A-479A-8F03-AA6F1829D38A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98180658-F43A-479A-8F03-AA6F1829D38A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98180658-F43A-479A-8F03-AA6F1829D38A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98180658-F43A-479A-8F03-AA6F1829D38A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8DC40FF4-5BD2-4961-836E-7B418DEED3B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DC40FF4-5BD2-4961-836E-7B418DEED3B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8DC40FF4-5BD2-4961-836E-7B418DEED3B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8DC40FF4-5BD2-4961-836E-7B418DEED3B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C0491EC-ABCA-4076-8C83-034DC2CEB825}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C0491EC-ABCA-4076-8C83-034DC2CEB825}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C0491EC-ABCA-4076-8C83-034DC2CEB825}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C0491EC-ABCA-4076-8C83-034DC2CEB825}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{B7012943-4F4D-4DEA-B93D-63F446118BC1} = {9DBEDFC7-6695-43A2-A386-869558CE9FCA}
+		{98180658-F43A-479A-8F03-AA6F1829D38A} = {ADB819A7-64B4-4AFF-BA2B-69EFB3F6577A}
+		{7AAFE55B-3F8E-4FB9-9E67-15E07E410C02} = {ADB819A7-64B4-4AFF-BA2B-69EFB3F6577A}
+		{4F47DFCC-813E-47D1-ACE0-36828D9E8E4C} = {ADB819A7-64B4-4AFF-BA2B-69EFB3F6577A}
+		{8DC40FF4-5BD2-4961-836E-7B418DEED3B9} = {ADB819A7-64B4-4AFF-BA2B-69EFB3F6577A}
+		{7C0491EC-ABCA-4076-8C83-034DC2CEB825} = {D844D97F-14F9-4A40-9C15-68170C55DFF7}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {929D2BC7-133A-46CF-89C4-0315B8019576}
+	EndGlobalSection
+EndGlobal

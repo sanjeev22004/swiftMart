@@ -1,0 +1,111 @@
+@model IEnumerable<ProductDto>
+
+<!-- Promo Deal Banner -->
+<div class="promo-banner">
+    <h2>SwiftMart Quick Commerce</h2>
+    <p>Get tech gadgets, fresh food, and daily essentials delivered directly to your doorstep in just 10 minutes. Super fast, super fresh!</p>
+    <div class="promo-banner-badge">50% OFF</div>
+</div>
+
+<!-- Category Filters -->
+<div class="category-strip">
+    <button class="category-pill active" onclick="filterCategory('All')">
+        <i class="bi bi-grid-fill"></i> All Items
+    </button>
+    <button class="category-pill" onclick="filterCategory('Appetizer')">
+        <i class="bi bi-egg-fried"></i> Appetizers
+    </button>
+    <button class="category-pill" onclick="filterCategory('Entree')">
+        <i class="bi bi-journal-album"></i> Entrees
+    </button>
+    <button class="category-pill" onclick="filterCategory('Dessert')">
+        <i class="bi bi-cake"></i> Desserts
+    </button>
+    <button class="category-pill" onclick="filterCategory('Tech')">
+        <i class="bi bi-laptop"></i> Tech Gear
+    </button>
+</div>
+
+<!-- Products Grid -->
+<div class="container py-2">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" id="products-grid">
+        @foreach (var product in Model)
+        {
+            <div class="col product-item" data-category="@product.CategoryName">
+                <div class="product-card">
+                    <div class="product-image-container">
+                        <img src="@product.ImageUrl" class="product-card-img" alt="@product.Name" />
+                        <div class="delivery-time-tag">
+                            <i class="bi bi-stopwatch-fill"></i> 12 MINS
+                        </div>
+                    </div>
+                    <div class="product-card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h3 class="product-card-title m-0">@product.Name</h3>
+                            <span class="badge bg-light text-dark border">@product.CategoryName</span>
+                        </div>
+                        <p class="product-card-desc">@Html.Raw(product.Description)</p>
+                        
+                        <div class="product-card-footer mt-auto pt-2">
+                            <div class="product-price">@string.Format("{0:c}", product.Price)</div>
+                            
+                            <form asp-action="ProductDetails" method="post">
+                                <input type="hidden" name="ProductId" value="@product.ProductId" />
+                                <input type="hidden" name="Count" value="1" />
+                                <button type="submit" class="quick-add-btn">ADD</button>
+                            </form>
+                        </div>
+                        <a asp-action="ProductDetails" asp-route-productId="@product.ProductId" class="details-link">
+                            View details <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterCategory(category) {
+            // Update active pill styling
+            const pills = document.querySelectorAll('.category-pill');
+            pills.forEach(pill => pill.classList.remove('active'));
+            
+            // Find clicked button
+            const clicked = Array.from(pills).find(p => p.textContent.includes(category) || (category === 'All' && p.textContent.includes('All')));
+            if (clicked) clicked.classList.add('active');
+            
+            // Filter elements
+            const items = document.querySelectorAll('.product-item');
+            items.forEach(item => {
+                const cat = item.getAttribute('data-category');
+                if (category === 'All' || cat === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Global search filtering
+        const searchInput = document.getElementById('searchInputGlobal');
+        if (searchInput) {
+            searchInput.addEventListener('input', function (e) {
+                const query = e.target.value.toLowerCase().trim();
+                const items = document.querySelectorAll('.product-item');
+                items.forEach(item => {
+                    const title = item.querySelector('.product-card-title').textContent.toLowerCase();
+                    const desc = item.querySelector('.product-card-desc').textContent.toLowerCase();
+                    const cat = item.getAttribute('data-category').toLowerCase();
+                    
+                    if (title.includes(query) || desc.includes(query) || cat.includes(query)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+    </script>
+}
