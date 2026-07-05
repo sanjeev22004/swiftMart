@@ -2,6 +2,18 @@
 
 
   "Routes": [
+    //"SearchAPI": "https://localhost:7005",
+    {
+      "DownstreamPathTemplate": "/api/search",
+      "DownstreamScheme": "https",
+      "DownstreamHostAndPorts": [
+        {
+          "Host": "swiftmartservicessearchapi.azurewebsites.net"
+        }
+      ],
+      "UpstreamPathTemplate": "/api/search",
+      "UpstreamHttpMethod": [ "Get" ]
+    },
     //"ProductAPI": "https://localhost:7000",
     {
       "DownstreamPathTemplate": "/api/product",

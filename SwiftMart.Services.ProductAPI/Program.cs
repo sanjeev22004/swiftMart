@@ -20,6 +20,16 @@ IMapper mapper = MappingConfig.RegisterMaps().CreateMapper();
 builder.Services.AddSingleton(mapper);
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
+// Configure unencrypted gRPC support for local development
+AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
+
+// Register Search gRPC Client
+builder.Services.AddGrpcClient<SwiftMart.Services.SearchAPI.Grpc.SearchGrpc.SearchGrpcClient>(options =>
+{
+    options.Address = new Uri(builder.Configuration["GrpcUrls:SearchAPI"] ?? "http://localhost:5005");
+});
+
+builder.Services.AddHttpClient();
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

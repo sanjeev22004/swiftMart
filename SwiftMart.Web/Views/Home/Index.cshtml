@@ -87,25 +87,5 @@
                 }
             });
         }
-
-        // Global search filtering
-        const searchInput = document.getElementById('searchInputGlobal');
-        if (searchInput) {
-            searchInput.addEventListener('input', function (e) {
-                const query = e.target.value.toLowerCase().trim();
-                const items = document.querySelectorAll('.product-item');
-                items.forEach(item => {
-                    const title = item.querySelector('.product-card-title').textContent.toLowerCase();
-                    const desc = item.querySelector('.product-card-desc').textContent.toLowerCase();
-                    const cat = item.getAttribute('data-category').toLowerCase();
-                    
-                    if (title.includes(query) || desc.includes(query) || cat.includes(query)) {
-                        item.style.display = 'block';
-                    } else {
-                        item.style.display = 'none';
-                    }
-                });
-            });
-        }
     </script>
 }

@@ -18,6 +18,17 @@
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.0" />
+	  <PackageReference Include="Grpc.Net.Client" Version="2.62.0" />
+	  <PackageReference Include="Grpc.Net.ClientFactory" Version="2.62.0" />
+	  <PackageReference Include="Google.Protobuf" Version="3.26.1" />
+	  <PackageReference Include="Grpc.Tools" Version="2.62.0">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+	  </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+	  <Protobuf Include="..\SwiftMart.Services.SearchAPI\Protos\search.proto" GrpcServices="Client" Link="Protos\search.proto" />
   </ItemGroup>
 
   <ItemGroup>

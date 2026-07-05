@@ -13,18 +13,30 @@ namespace SwiftMart.Web.Controllers
     {
         private readonly IProductService _productService;
         private readonly ICartService _cartService;
-        public HomeController(IProductService productService, ICartService cartService)
+        private readonly ISearchService _searchService;
+        
+        public HomeController(IProductService productService, ICartService cartService, ISearchService searchService)
         {
             _productService = productService;
             _cartService = cartService;
+            _searchService = searchService;
         }
 
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchPattern = null)
         {
             List<ProductDto>? list = new();
+            ResponseDto? response;
 
-            ResponseDto? response = await _productService.GetAllProductsAsync();
+            if (string.IsNullOrEmpty(searchPattern))
+            {
+                response = await _productService.GetAllProductsAsync();
+            }
+            else
+            {
+                response = await _searchService.SearchProductsAsync(searchPattern);
+                ViewBag.SearchPattern = searchPattern;
+            }
 
             if (response != null && response.IsSuccess)
             {

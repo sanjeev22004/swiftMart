@@ -37,10 +37,10 @@
                 <!-- Center & Right content -->
                 <div class="collapse navbar-collapse" id="navbarContent">
                     <!-- Search Bar in Center -->
-                    <div class="mx-auto my-2 my-lg-0 header-search d-flex align-items-center">
+                    <form asp-controller="Home" asp-action="Index" method="get" class="mx-auto my-2 my-lg-0 header-search d-flex align-items-center">
                         <i class="bi bi-search"></i>
-                        <input type="text" placeholder='Search "tech products" or "delicious food"...' id="searchInputGlobal" />
-                    </div>
+                        <input type="text" name="searchPattern" value="@ViewBag.SearchPattern" placeholder='Search "tech products" or "delicious food"...' id="searchInputGlobal" />
+                    </form>
 
                     <!-- Navigation Items -->
                     <ul class="navbar-nav align-items-center gap-2">

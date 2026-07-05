@@ -4,6 +4,8 @@ using SwiftMart.Services.ProductAPI.Models;
 using SwiftMart.Services.ProductAPI.Models.Dto;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SwiftMart.Services.SearchAPI.Grpc;
+using System.Net.Http.Json;
 
 namespace SwiftMart.Services.ProductAPI.Controllers
 {
@@ -12,13 +14,24 @@ namespace SwiftMart.Services.ProductAPI.Controllers
     public class ProductAPIController : ControllerBase
     {
         private readonly AppDbContext _db;
+        private readonly IMapper _mapper;
+        private readonly SearchGrpc.SearchGrpcClient _searchGrpcClient;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
         private ResponseDto _response;
-        private IMapper _mapper;
 
-        public ProductAPIController(AppDbContext db, IMapper mapper)
+        public ProductAPIController(
+            AppDbContext db, 
+            IMapper mapper, 
+            SearchGrpc.SearchGrpcClient searchGrpcClient,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration)
         {
             _db = db;
             _mapper = mapper;
+            _searchGrpcClient = searchGrpcClient;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
             _response = new ResponseDto();
         }
 
@@ -57,17 +70,16 @@ namespace SwiftMart.Services.ProductAPI.Controllers
 
        [HttpPost]
         [Authorize(Roles = "ADMIN")]
-        public ResponseDto Post(ProductDto ProductDto)
+        public async Task<ResponseDto> Post(ProductDto ProductDto)
         {
             try
             {
                 Product product = _mapper.Map<Product>(ProductDto);
                 _db.Products.Add(product);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
 
                 if (ProductDto.Image != null)
                 {
-                   
                     string fileName = product.ProductId + Path.GetExtension(ProductDto.Image.FileName);
                     string filePath = @"wwwroot\ProductImages\" + fileName;
 
@@ -93,7 +105,11 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                     product.ImageUrl = "https://placehold.co/600x400";
                 }
                 _db.Products.Update(product);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
+
+                // Synchronize to Search index via REST, fetching embedding via gRPC
+                await SyncSearchEmbedding(product);
+
                 _response.Result = _mapper.Map<ProductDto>(product);
             }
             catch (Exception ex)
@@ -107,7 +123,7 @@ namespace SwiftMart.Services.ProductAPI.Controllers
 
         [HttpPut]
         [Authorize(Roles = "ADMIN")]
-        public ResponseDto Put(ProductDto ProductDto)
+        public async Task<ResponseDto> Put(ProductDto ProductDto)
         {
             try
             {
@@ -137,9 +153,11 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                     product.ImageLocalPath = filePath;
                 }
 
-
                 _db.Products.Update(product);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
+
+                // Synchronize to Search index via REST, fetching embedding via gRPC
+                await SyncSearchEmbedding(product);
 
                 _response.Result = _mapper.Map<ProductDto>(product);
             }
@@ -154,7 +172,7 @@ namespace SwiftMart.Services.ProductAPI.Controllers
         [HttpDelete]
         [Route("{id:int}")]
         [Authorize(Roles = "ADMIN")]
-        public ResponseDto Delete(int id)
+        public async Task<ResponseDto> Delete(int id)
         {
             try
             {
@@ -169,7 +187,28 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                     }
                 }
                 _db.Products.Remove(obj);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
+
+                // Remove from Search index via REST
+                try
+                {
+                    var searchApiBaseUrl = _configuration["ServiceUrls:SearchAPI"] ?? "https://localhost:7005";
+                    var handler = new HttpClientHandler
+                    {
+                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                    };
+                    using var customClient = new HttpClient(handler);
+                    var response = await customClient.DeleteAsync($"{searchApiBaseUrl}/api/search/{id}");
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var errorContent = await response.Content.ReadAsStringAsync();
+                        Console.WriteLine($"Failed to delete product from search index. Status: {response.StatusCode}, Error: {errorContent}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Failed to delete product {id} from search index: {ex.Message}");
+                }
             }
             catch (Exception ex)
             {
@@ -177,6 +216,47 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                 _response.Message = ex.Message;
             }
             return _response;
+        }
+
+        private async Task SyncSearchEmbedding(Product product)
+        {
+            try
+            {
+                var textToEmbed = $"Name: {product.Name}. Description: {product.Description}. Category: {product.CategoryName}.";
+                var embeddingResponse = await _searchGrpcClient.GetEmbeddingAsync(new GetEmbeddingRequest { Text = textToEmbed });
+
+                var searchProductDto = new
+                {
+                    ProductId = product.ProductId,
+                    Name = product.Name,
+                    Price = product.Price,
+                    Description = product.Description ?? "",
+                    CategoryName = product.CategoryName ?? "",
+                    ImageUrl = product.ImageUrl ?? "",
+                    Embedding = embeddingResponse.Embedding.ToList()
+                };
+
+                var searchApiBaseUrl = _configuration["ServiceUrls:SearchAPI"] ?? "https://localhost:7005";
+                var client = _httpClientFactory.CreateClient();
+
+                // Bypass SSL check for local dev
+                var handler = new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                };
+                using var customClient = new HttpClient(handler);
+                
+                var response = await customClient.PostAsJsonAsync($"{searchApiBaseUrl}/api/search", searchProductDto);
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorContent = await response.Content.ReadAsStringAsync();
+                    Console.WriteLine($"Failed to sync search embedding. Status: {response.StatusCode}, Error: {errorContent}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to sync search embedding for product {product.ProductId}: {ex.Message}");
+            }
         }
     }
 }

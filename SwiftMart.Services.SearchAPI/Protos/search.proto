@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+option csharp_namespace = "SwiftMart.Services.SearchAPI.Grpc";
+
+package search;
+
+service SearchGrpc {
+  rpc GetEmbedding (GetEmbeddingRequest) returns (GetEmbeddingResponse);
+}
+
+message GetEmbeddingRequest {
+  string text = 1;
+}
+
+message GetEmbeddingResponse {
+  repeated float embedding = 1;
+}
