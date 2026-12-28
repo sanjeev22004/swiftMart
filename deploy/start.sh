@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Neon generates a direct URL with a URL-safe role and password.
+if [[ -n ${NEON_DATABASE_URL:-} ]]; then
+    if [[ $NEON_DATABASE_URL =~ ^postgres(ql)?://([a-zA-Z0-9_-]+):([a-zA-Z0-9_.~-]+)@([a-zA-Z0-9.-]+)(:5432)?/([a-zA-Z0-9_-]+)(\?.*)?$ ]]; then
+        export NEON_USER="${BASH_REMATCH[2]}" NEON_PASSWORD="${BASH_REMATCH[3]}" NEON_HOST="${BASH_REMATCH[4]}" NEON_DB="${BASH_REMATCH[6]}"
+    else
+        echo "Expected a direct Neon connection URL" >&2
+        exit 1
+    fi
+    [[ $NEON_HOST == *.neon.tech && $NEON_HOST != *-pooler.* ]] || { echo "Use the direct Neon endpoint" >&2; exit 1; }
+    if [[ -n ${DATABASE_URL:-} ]]; then bash copy-db.sh; fi
+    export ConnectionStrings__DefaultConnection="Host=$NEON_HOST;Database=$NEON_DB;Username=$NEON_USER;SSL Mode=VerifyFull;Timeout=30;Maximum Pool Size=8"
+    export PGPASSWORD="$NEON_PASSWORD"
+    unset NEON_USER NEON_PASSWORD NEON_HOST NEON_DB NEON_DATABASE_URL DATABASE_URL
+    echo "Using Neon PostgreSQL with verified TLS."
+fi
+
 # Render supplies an internal postgres URL. Npgsql reads the unescaped
 # password from PGPASSWORD, so never interpolate URL credentials into SQL.
 if [[ -z ${ConnectionStrings__DefaultConnection:-} && -n ${DATABASE_URL:-} ]]; then
