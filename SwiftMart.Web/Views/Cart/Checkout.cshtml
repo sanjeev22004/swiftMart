@@ -2,100 +2,29 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     bool demo = Configuration.GetValue<bool>("DemoMode");
+    ViewData["Title"] = "Checkout";
 }
-
-<form method="post">
-    <input asp-for="CartHeader.UserId" hidden />
-    <input asp-for="CartHeader.CartHeaderId" hidden />
-    <input asp-for="CartHeader.CartTotal" hidden />
-
-    <div class="border mt-2 p-4 rounded">
-        <div class="container row">
-            <div class="col-md-7 col-12">
-                <span style="font-size:25px;" class="text-warning mb-2">Order Summary</span>
-            </div>
-            <div class="col-md-5 col-12">
-                <a asp-action="CartIndex" class="btn btn-outline-warning form-control">Back to Cart</a>
-            </div>
-            <br /><br /><br />
-            <hr />
-            <div class="col-7">
-                <div class="row pt-2">
-                    <div class="col-12 py-2">
-                        <input asp-for="CartHeader.Name" placeholder="full name..." class="form-control" />
-                        <span asp-validation-for="CartHeader.Name" class="text-danger"></span>
-                    </div>
-                    <div class="col-12 py-2">
-                        <input placeholder="email..." asp-for="CartHeader.Email" class="form-control" />
-                        <span asp-validation-for="CartHeader.Email" class="text-danger"></span>
-                    </div>
-                    <div class="col-12 py-2">
-                        <input class="form-control" asp-for="CartHeader.Phone" placeholder="phone number..." />
-                        <span asp-validation-for="CartHeader.Phone" class="text-danger"></span>
-                    </div>
-                    <div class="col-12 pt-2">
-                        <label class="col-form-label">Order will be ready in 30minutes after placing order. If you place order when restaurant is closed it will be ready next day.</label>
-                    </div>
-
-                </div>
-            </div>
-            <div class="col-5">
-                <div class="card mt-2">
-                    <div class="card-body">
-                        <div class=" d-none d-lg-block">
-                            <div class="row text-danger">
-                                <div class="col-6">
-                                    Product Details
-                                </div>
-
-                                <div class="col-3">
-                                    Price
-                                </div>
-                                <div class="col-3">
-                                    Count
-                                </div>
-                            </div>
-                        </div>
-                        <hr />
-                        @foreach(var cartObj in Model.CartDetails){
-                        <div class="row h-100">
-                            <div class="col-6">
-                                <span style="font-size:20px">@cartObj.Product.Name</span>
-                            </div>
-
-                            <div class="col-3" style="font-size:11px;">
-                                    <span style="font-size:17px;"> @cartObj.Product.Price.ToString("c")</span>
-
-                            </div>
-                            <div class="col-3" style="font-size:11px;">
-                                    <span style="font-size:17px;"> @cartObj.Count</span>
-                            </div>
-                        </div>
-                        <hr />
-                        }
-                        <div class="row">
-                            <div class="col-12 text-center pr-4 text-danger fw-bold" style="font-size: 18px;">
-                                Order Total: @Model.CartHeader.CartTotal.ToString("c")
-                            </div>
-                        </div>
-
-                    </div>
-                    <div class="card-footer">
-                        <div class="row">
-
-                            <div class="col-12 ">
-                                <button type="submit" class="btn btn-success form-control" disabled="@demo">
-                                    <span>@(demo ? "Checkout disabled in demo" : "Place Order")</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+<form method="post" class="billing-card review">
+    <span class="eyebrow">@(demo ? "Demo checkout" : "Checkout")</span>
+    <h1>Review your order</h1>
+    @if (demo)
+    {
+        <p>This saves a sample order to your account. No payment or delivery will take place.</p>
+    }
+    else
+    {
+        <label asp-for="CartHeader.Name">Full name</label>
+        <input asp-for="CartHeader.Name" class="form-control" required />
+        <label asp-for="CartHeader.Email"></label>
+        <input asp-for="CartHeader.Email" class="form-control" type="email" required />
+        <label asp-for="CartHeader.Phone"></label>
+        <input asp-for="CartHeader.Phone" class="form-control mb-4" type="tel" required />
+    }
+    @foreach (var line in Model.CartDetails!)
+    {
+        <div class="billing-row"><span>@line.Count × @line.Product!.Name</span><strong>@((line.Count * line.Product.Price).ToString("C"))</strong></div>
+    }
+    <div class="billing-total-row"><span>Order total</span><strong>@Model.CartHeader.CartTotal.ToString("C")</strong></div>
+    <button class="btn-checkout">@(demo ? "Place demo order" : "Continue to payment")</button>
+    <a class="d-block text-center mt-3" asp-action="CartIndex">Back to cart</a>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

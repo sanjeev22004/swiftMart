@@ -1,5 +1,21 @@
 @model OrderHeaderDto
 @using SwiftMart.Web.Utility
+@if (Model.Status == "Demo")
+{
+    <section class="billing-card review">
+        <span class="eyebrow">Demo order #@Model.OrderHeaderId</span>
+        <h1>Order summary</h1>
+        <p>No payment or delivery will take place.</p>
+        @foreach (var item in Model.OrderDetails)
+        {
+            <div class="billing-row"><span>@item.Count × @item.ProductName</span><strong>@((item.Count * item.Price).ToString("C"))</strong></div>
+        }
+        <div class="billing-total-row"><span>Order total</span><strong>@Model.OrderTotal.ToString("C")</strong></div>
+        <a class="btn btn-checkout" asp-action="OrderIndex">View my orders</a>
+        <a class="d-block text-center mt-3" asp-controller="Home" asp-action="Index">Continue shopping</a>
+    </section>
+    return;
+}
 <form method="post">
     <br />
     <input asp-for="OrderHeaderId" hidden />
@@ -81,7 +97,7 @@
                                     <div class="row container">
                                         <div class="col-8">
 
-                                            <h6 class="my-0 text-white-50">@detail.ProductName</h6>
+                                            <h6 class="my-0 text-dark">@detail.ProductName</h6>
                                                 <small class="text-muted">Price : @detail.Price.ToString("c")</small><br />
                                                 <small class="text-muted">Quantity : @detail.Count</small>
                                         </div>

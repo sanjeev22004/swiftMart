@@ -18,7 +18,7 @@
                     <div class="row">
                         <!-- Image Column -->
                         <div class="col-12 col-lg-5 text-center mb-3 mb-lg-0">
-                            <img src="@Model.ImageUrl" style="border-radius: 12px; max-height: 350px; object-fit: cover;" width="100%" class="shadow-sm border" />
+                            <img src="@Model.ImageUrl" alt="@Model.Name" style="border-radius: 12px; max-height: 350px; object-fit: cover;" width="100%" class="shadow-sm border" />
                         </div>
                         
                         <!-- Details Column -->
@@ -26,14 +26,14 @@
                             <div>
                                 <span class="badge bg-light text-dark border mb-3 px-3 py-2 fw-semibold" style="font-size: 13px;">@Model.CategoryName</span>
                                 <div class="text-secondary" style="font-size: 15px; line-height: 1.6;">
-                                    @Html.Raw(Model.Description)
+                                    @Model.Description
                                 </div>
                             </div>
                             
                             <div class="mt-4">
-                                <label class="form-label fw-bold text-dark mb-1" style="font-size: 14px;">Quantity</label>
+                                <label for="Count" class="form-label fw-bold text-dark mb-1" style="font-size: 14px;">Quantity</label>
                                 <div style="max-width: 150px;">
-                                    <input asp-for="Count" class="form-control text-center fw-bold" style="border-radius: 8px; border: 1px solid #cbd5e1; height: 42px;" type="number" min="1" />
+                                    <input asp-for="Count" class="form-control text-center fw-bold" style="border-radius: 8px; border: 1px solid #cbd5e1; height: 42px;" type="number" min="1" max="100" />
                                 </div>
                                 <span asp-validation-for="Count" class="text-danger small"></span>
                             </div>
@@ -45,7 +45,7 @@
             <div class="card-footer row border-0 bg-light p-3 m-0 gap-2 gap-md-0">
                 <div class="col-12 col-md-6">
                     <a asp-action="Index" class="btn btn-outline-secondary w-100 fw-bold py-2 rounded-pill">
-                        <i class="bi bi-arrow-left"></i> Back to List
+                        <i class="bi bi-arrow-left"></i> Back to shop
                     </a>
                 </div>
                 <div class="col-12 col-md-6">

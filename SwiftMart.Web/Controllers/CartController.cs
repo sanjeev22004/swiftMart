@@ -29,55 +29,60 @@ namespace SwiftMart.Web.Controllers
 
         public async Task<IActionResult> Checkout()
         {
-            return View(await LoadCartDtoBasedOnLoggedInUser());
+            var cart = await LoadCartDtoBasedOnLoggedInUser();
+            return cart.CartDetails?.Any() == true ? View(cart) : RedirectToAction(nameof(CartIndex));
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [ActionName("Checkout")]
         public async Task<IActionResult> Checkout(CartDto cartDto)
         {
 
-            if (_configuration.GetValue<bool>("DemoMode"))
-            {
-                TempData["error"] = "Checkout is disabled for this demo.";
-                return RedirectToAction(nameof(CartIndex));
-            }
-            CartDto cart = await LoadCartDtoBasedOnLoggedInUser();
-            cart.CartHeader.Phone = cartDto.CartHeader.Phone;
-            cart.CartHeader.Email = cartDto.CartHeader.Email;
-            cart.CartHeader.Name = cartDto.CartHeader.Name;
+            var cart = await LoadCartDtoBasedOnLoggedInUser();
+            if (cart.CartDetails?.Any() != true) return RedirectToAction(nameof(CartIndex));
+            var demo = _configuration.GetValue<bool>("DemoMode");
+            cart.CartHeader.Phone = demo ? null : cartDto.CartHeader.Phone;
+            cart.CartHeader.Email = demo ? User.Identity?.Name : cartDto.CartHeader.Email;
+            cart.CartHeader.Name = demo ? "Demo customer" : cartDto.CartHeader.Name;
 
             var response = await _orderService.CreateOrder(cart);
-            OrderHeaderDto orderHeaderDto = JsonConvert.DeserializeObject<OrderHeaderDto>(Convert.ToString(response.Result));
-
-            if (response != null && response.IsSuccess)
+            if (response?.IsSuccess != true || response.Result == null)
             {
-                //get stripe session and redirect to stripe to place order
-                //
-                var domain = Request.Scheme + "://" + Request.Host.Value + "/";
-
-                StripeRequestDto stripeRequestDto = new()
-                {
-                    ApprovedUrl = domain + "cart/Confirmation?orderId=" + orderHeaderDto.OrderHeaderId,
-                    CancelUrl = domain + "cart/checkout",
-                    OrderHeader = orderHeaderDto
-                };
-
-                var stripeResponse = await _orderService.CreateStripeSession(stripeRequestDto);
-                StripeRequestDto stripeResponseResult = JsonConvert.DeserializeObject<StripeRequestDto>
-                                            (Convert.ToString(stripeResponse.Result));
-                Response.Headers.Add("Location", stripeResponseResult.StripeSessionUrl);
-                return new StatusCodeResult(303);
-
-
-
+                TempData["error"] = "Your order could not be saved. Please try again.";
+                return RedirectToAction(nameof(CartIndex));
             }
-            return View();
+            var orderHeaderDto = JsonConvert.DeserializeObject<OrderHeaderDto>(response.Result.ToString()!)!;
+            if (demo)
+            {
+                var cleared = true;
+                foreach (var line in cart.CartDetails)
+                    cleared &= (await _cartService.RemoveFromCartAsync(line.CartDetailsId))?.IsSuccess == true;
+                TempData["success"] = cleared ? "Demo order saved. No payment was taken." : "Order saved. Check your cart for remaining items.";
+                return RedirectToAction("OrderDetail", "Order", new { orderId = orderHeaderDto.OrderHeaderId });
+            }
+
+            var domain = Request.Scheme + "://" + Request.Host.Value + "/";
+            var stripeResponse = await _orderService.CreateStripeSession(new StripeRequestDto
+            {
+                ApprovedUrl = domain + "cart/Confirmation?orderId=" + orderHeaderDto.OrderHeaderId,
+                CancelUrl = domain + "cart/checkout",
+                OrderHeader = orderHeaderDto
+            });
+            if (stripeResponse?.IsSuccess != true || stripeResponse.Result == null)
+            {
+                TempData["error"] = "Payment is unavailable. Your cart has been kept.";
+                return RedirectToAction(nameof(CartIndex));
+            }
+            var session = JsonConvert.DeserializeObject<StripeRequestDto>(stripeResponse.Result.ToString()!)!;
+            Response.Headers.Location = session.StripeSessionUrl;
+            return new StatusCodeResult(303);
         }
 
         public async Task<IActionResult> Confirmation(int orderId)
         {
             ResponseDto? response = await _orderService.ValidateStripeSession(orderId);
-            if (response != null & response.IsSuccess)
+            if (response != null && response.IsSuccess)
             {
 
                 OrderHeaderDto orderHeader = JsonConvert.DeserializeObject<OrderHeaderDto>(Convert.ToString(response.Result));
@@ -86,20 +91,24 @@ namespace SwiftMart.Web.Controllers
                     return View(orderId);
                 }
             }
-            //redirect to some error page based on status
-            return View(orderId);
+            TempData["error"] = "Payment could not be confirmed. Check your orders before trying again.";
+            return RedirectToAction("OrderIndex", "Order");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Remove(int cartDetailsId)
         {
-            var userId = User.Claims.Where(u => u.Type == JwtRegisteredClaimNames.Sub)?.FirstOrDefault()?.Value;
+            var cart = await LoadCartDtoBasedOnLoggedInUser();
+            if (cart.CartDetails?.Any(x => x.CartDetailsId == cartDetailsId) != true) return NotFound();
             ResponseDto? response = await _cartService.RemoveFromCartAsync(cartDetailsId);
-            if (response != null & response.IsSuccess)
+            if (response != null && response.IsSuccess)
             {
                 TempData["success"] = "Cart updated successfully";
                 return RedirectToAction(nameof(CartIndex));
             }
-            return View();
+            TempData["error"] = "Could not remove this item. Please try again.";
+            return RedirectToAction(nameof(CartIndex));
         }
 
 
@@ -109,7 +118,7 @@ namespace SwiftMart.Web.Controllers
         {
             var userId = User.Claims.Where(u => u.Type == JwtRegisteredClaimNames.Sub)?.FirstOrDefault()?.Value;
             ResponseDto? response = await _cartService.GetCartByUserIdAsnyc(userId);
-            if(response!=null & response.IsSuccess)
+            if(response!=null && response.IsSuccess)
             {
                 CartDto cartDto = JsonConvert.DeserializeObject<CartDto>(Convert.ToString(response.Result));
                 return cartDto;

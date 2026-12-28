@@ -6,6 +6,8 @@ The free instance can take about a minute to wake up. Use sample details only. P
 
 SwiftMart is a quick-commerce storefront built with ASP.NET Core MVC, five .NET 8 APIs and PostgreSQL. Browse the catalog by category, search by meaning, and sign in to manage a cart and view orders.
 
+*Storefront from the initial Render release*
+
 ![SwiftMart storefront with category filters, product photos, prices and Add buttons](docs/storefront.jpg)
 
 This guide covers [`feature/SwiftMart-Mircoservices-V2.0.1`](https://github.com/sanjeev22004/swiftMart/tree/feature/SwiftMart-Mircoservices-V2.0.1). The Node.js instructions on `main` apply to an earlier version.
@@ -28,14 +30,30 @@ Open [localhost:10000](http://localhost:10000) when the web service starts. The 
 
 1. Check [the readiness endpoint](http://localhost:10000/healthz) for HTTP 200. Open the storefront and filter by category.
 2. Search for `headphones`. Search ranks the entire catalog by similarity, so the best match should appear first.
-3. Register a customer, sign in and add a samosa. Open **My Cart** to see the quantity and total.
-4. Open checkout to preview the order. The container disables payment submission without a Stripe key. For local test payments only, add `STRIPE_TEST_KEY` to `.env` and recreate the web container with `docker compose up -d`.
+3. Register a customer, sign in and add two samosas and a paneer butter masala. **My cart** should show $43.99. Remove the paneer dish and verify the new total is $30.00.
+4. Select **Proceed to Checkout → Place demo order**. Check the receipt, the empty cart and the saved order under **Orders**. No payment or delivery takes place.
+
+Run `python3 tests/smoke.py` against the default local Compose instance to check this flow, including sign-out and sign-in. Each run adds a synthetic customer and a demo order. Leave `STRIPE_TEST_KEY` unset. To exercise Stripe separately, use a test key in the local `.env` and recreate the web container with `docker compose up -d`.
+
+A new database starts with 11 products. The catalog migration adds six dishes and drinks to the original five products. Search refreshes missing or changed entries when the container starts.
 
 ## Deploy on Render
 
 Use **one Docker web service** and one PostgreSQL database. The storefront listens on `0.0.0.0:$PORT` (default `10000`). All five APIs listen on loopback inside the same container. Only the storefront needs a public URL.
 
-### Free demo with a Render Blueprint
+### Render web service with Neon Free
+
+For a new installation, create a [Neon Free](https://neon.com/pricing) project near your Render service. In Neon, open **Connect**, turn **Connection pooling** off and copy the direct PostgreSQL URL. In Render, create a Docker web service from this branch. Set `NEON_DATABASE_URL` to the URL alone and `ApiSettings__Secret` to a random signing key. Omit `DATABASE_URL` and `PGPASSWORD` for a new installation. The container verifies the server certificate and uses Npgsql connection pooling.
+
+### Move an existing Render database to Neon
+
+1. Back up the source and pause writes during the transfer. Use an empty Neon database reserved for SwiftMart. Keep the original Render database and the existing service variables intact.
+2. In the web service's **Environment** settings add `NEON_DATABASE_URL` as above and choose **Save, rebuild and deploy** with the latest branch commit.
+3. [The transfer script](deploy/copy-db.sh) copies public tables and sequences from the private Render database in one restore transaction. It compares table counts and row contents before application migrations. It refuses an unmarked, nonempty destination.
+4. Look for `All SwiftMart tables and row contents verified on Neon.` and `Using Neon PostgreSQL with verified TLS.` in the service logs. Check `/healthz`, sign in with an existing customer and verify the catalog, cart and order history before resuming writes. A verification marker skips the import on subsequent starts.
+5. Once verified, remove the old database references from the Blueprint and service environment. Keep the source backup. If verification fails, keep writes paused, investigate the logs and use a fresh empty target for any retry. Never paste the connection URL into source code, screenshots or issue reports.
+
+### Temporary demo with a Render Blueprint
 
 1. In [Render](https://dashboard.render.com/), choose **New → Blueprint**. Select this repository and the branch above, then use [render.yaml](render.yaml).
 2. Review the proposed `swiftmart-v2` web service and `swiftmart-v2-db` database in Singapore. Both should show the Free plan. The Blueprint creates a signing key and supplies the internal database URL and password automatically.
@@ -47,7 +65,7 @@ Use **one Docker web service** and one PostgreSQL database. The storefront liste
 
 Select the branch above, the repository root as the build context, `./Dockerfile` as the Dockerfile path and `/healthz` as the health check. Leave the Docker command empty. Use a dedicated PostgreSQL database and its direct endpoint. The role needs permission to create and alter tables in its schema. Back up existing data before deployment.
 
-Set these variables in the service dashboard. An explicit Npgsql connection string takes precedence over the Blueprint database.
+Set these variables in the service dashboard. Use this alternative only when `NEON_DATABASE_URL` is unset. An explicit Npgsql connection string takes precedence over the Blueprint database.
 
 | Environment variable | Value |
 | --- | --- |

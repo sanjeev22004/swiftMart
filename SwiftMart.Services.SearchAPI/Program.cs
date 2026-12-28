@@ -56,30 +56,31 @@ void ApplyMigrationAndSync(WebApplication webApp)
                 db.Database.Migrate();
             }
 
-            // Sync with existing products from the shared table if SearchProducts table is empty
-            if (!db.SearchProducts.Any())
+            // Backfill new products and refresh changed rows without re-embedding the entire catalog.
+            var changes = db.Products.AsNoTracking().Where(p => !db.SearchProducts.Any(s =>
+                s.ProductId == p.ProductId && s.Name == p.Name && s.Price == p.Price &&
+                s.Description == p.Description && s.CategoryName == p.CategoryName &&
+                s.ImageUrl == p.ImageUrl)).ToList();
+
+            if (changes.Count == 0) return;
+            var embedder = scope.ServiceProvider.GetRequiredService<LocalEmbedder>();
+            foreach (var p in changes)
             {
-                var embedder = scope.ServiceProvider.GetRequiredService<LocalEmbedder>();
-                var sourceProducts = db.Products.ToList();
-
-                foreach (var p in sourceProducts)
+                var entry = db.SearchProducts.Find(p.ProductId);
+                if (entry == null)
                 {
-                    var textToEmbed = $"Name: {p.Name}. Description: {p.Description}. Category: {p.CategoryName}.";
-                    var embedding = embedder.Embed(textToEmbed);
-
-                    db.SearchProducts.Add(new SearchProduct
-                    {
-                        ProductId = p.ProductId,
-                        Name = p.Name,
-                        Price = p.Price,
-                        Description = p.Description,
-                        CategoryName = p.CategoryName,
-                        ImageUrl = p.ImageUrl,
-                        Embedding = embedding.Values.ToArray()
-                    });
+                    entry = new SearchProduct { ProductId = p.ProductId };
+                    db.SearchProducts.Add(entry);
                 }
-                db.SaveChanges();
+                entry.Name = p.Name;
+                entry.Price = p.Price;
+                entry.Description = p.Description;
+                entry.CategoryName = p.CategoryName;
+                entry.ImageUrl = p.ImageUrl;
+                var text = $"Name: {p.Name}. Description: {p.Description}. Category: {p.CategoryName}.";
+                entry.Embedding = embedder.Embed(text).Values.ToArray();
             }
+            db.SaveChanges();
         }
     }
     catch (Exception ex)

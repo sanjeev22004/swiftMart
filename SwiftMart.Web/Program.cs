@@ -3,6 +3,9 @@ using SwiftMart.Web.Service.IService;
 using SwiftMart.Web.Utility;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
+// Display the catalog's USD prices consistently across deployment locales.
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

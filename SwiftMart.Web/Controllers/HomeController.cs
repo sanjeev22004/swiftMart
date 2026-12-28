@@ -50,7 +50,6 @@ namespace SwiftMart.Web.Controllers
             return View(list);
         }
 
-        [Authorize]
         public async Task<IActionResult> ProductDetails(int productId)
         {
             ProductDto? model = new();
@@ -63,7 +62,7 @@ namespace SwiftMart.Web.Controllers
             }
             else
             {
-                TempData["error"] = response?.Message;
+                return NotFound();
             }
 
             return View(model);
@@ -72,9 +71,11 @@ namespace SwiftMart.Web.Controllers
 
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [ActionName("ProductDetails")]
         public async Task<IActionResult> ProductDetails(ProductDto productDto)
         {
+            if (productDto.Count is < 1 or > 100 || productDto.ProductId <= 0) return BadRequest();
             CartDto cartDto = new CartDto()
             {
                 CartHeader = new CartHeaderDto
@@ -104,7 +105,7 @@ namespace SwiftMart.Web.Controllers
                 TempData["error"] = response?.Message;
             }
 
-            return View(productDto);
+            return RedirectToAction(nameof(ProductDetails), new { productId = productDto.ProductId });
         }
 
 

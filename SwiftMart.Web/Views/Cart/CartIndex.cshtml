@@ -22,9 +22,11 @@
                         <div class="d-flex align-items-center gap-4">
                             <div class="fw-bold" style="font-size:15px;">Qty: @item.Count</div>
                             <div class="fw-bold text-dark" style="font-size:16px;">@string.Format("{0:c}", item.Product.Price * item.Count)</div>
-                            <a asp-action="Remove" asp-route-cartDetailsId="@item.CartDetailsId" class="btn btn-sm btn-outline-danger border-0">
+                            <form asp-action="Remove" asp-route-cartDetailsId="@item.CartDetailsId" method="post">
+                                <button class="btn btn-sm btn-outline-danger border-0" aria-label="Remove @item.Product.Name">
                                 <i class="bi bi-trash-fill fs-5"></i>
-                            </a>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 }

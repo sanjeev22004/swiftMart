@@ -22,6 +22,7 @@ $(document).ready(function () {
 
 function loadDataTable(status) {
     dataTable = $('#tblData').DataTable({
+        columnDefs: [{targets: [1, 2, 3, 4], render: $.fn.dataTable.render.text()}],
         order: [[0, 'desc']],
         "ajax": { url: "/order/getall?status=" + status },
         "columns": [
@@ -35,7 +36,7 @@ function loadDataTable(status) {
                 data: 'orderHeaderId',
                 "render": function (data) {
                     return `<div class="w-75 btn-group" role="group">
-                    <a href="/order/orderDetail?orderId=${data}" class="btn btn-primary mx-2"><i class="bi bi-pencil-square"></i></a>
+                    <a href="/order/orderDetail?orderId=${data}" class="btn btn-primary mx-2" aria-label="View order ${data}"><i class="bi bi-eye"></i></a>
                     </div>`
                 },
                 "width": "10%"

@@ -29,7 +29,8 @@ namespace SwiftMart.Web.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Login(LoginRequestDto obj)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginRequestDto obj, string? returnUrl = null)
         {
             ResponseDto responseDto = await _authService.LoginAsync(obj);
 
@@ -40,6 +41,7 @@ namespace SwiftMart.Web.Controllers
 
                 await SignInUser(loginResponseDto);
                 _tokenProvider.SetToken(loginResponseDto.Token);
+                if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
                 return RedirectToAction("Index", "Home");
             }
             else

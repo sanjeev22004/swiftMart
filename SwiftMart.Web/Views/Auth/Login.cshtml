@@ -1,26 +1,15 @@
-﻿@model LoginRequestDto
-
-<form method="post">
-    <div class="container border p-4">
-        <div class="row text-center">
-            <h1>Login</h1>
-        </div>
-        <div class="row">
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="UserName" class="form-control" placeholder="Username..."/>
-                <span asp-validation-for="UserName" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="Password" class="form-control" placeholder="Password..." />
-                <span asp-validation-for="Password" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <button type="submit" class="form-control btn btn-success" value="Submit">Login</button>
-            </div>
-        </div>
-    </div>
+@model LoginRequestDto
+@{ ViewData["Title"] = "Log in"; }
+<form method="post" class="auth-panel">
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["ReturnUrl"]" />
+    <span class="eyebrow">SwiftMart</span>
+    <h1>Welcome back</h1>
+    <label asp-for="UserName">Email address</label>
+    <input asp-for="UserName" type="email" class="form-control" autocomplete="username" required />
+    <span asp-validation-for="UserName" class="text-danger"></span>
+    <label asp-for="Password"></label>
+    <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" required />
+    <span asp-validation-for="Password" class="text-danger"></span>
+    <button class="btn-checkout">Log in</button>
+    <p>New to SwiftMart? <a asp-action="Register">Create an account</a></p>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

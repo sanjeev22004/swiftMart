@@ -87,11 +87,10 @@ void ApplyMigration()
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    bool firstInstall = db.Database.GetPendingMigrations().Contains("20260628160026_InitialPostgres");
     db.Database.Migrate();
 
-    // Only customize a brand-new demo database, before Search indexes its catalog.
-    if (firstInstall && app.Configuration.GetValue<bool>("DemoMode"))
+    // Replace original placeholder images on demo installs and upgrades.
+    if (app.Configuration.GetValue<bool>("DemoMode"))
     {
         var samples = new Dictionary<int, (string Name, string Description)>
         {
@@ -100,7 +99,7 @@ void ApplyMigration()
             [3] = ("Gajar Halwa", "Slow-cooked carrots with milk, cardamom and a sprinkle of pistachios."),
             [4] = ("Kadhi Pakora", "Golden fritters in a tangy yogurt curry tempered with cumin and chillies.")
         };
-        foreach (var item in db.Products.Where(p => p.ProductId >= 1 && p.ProductId <= 4))
+        foreach (var item in db.Products.Where(p => p.ProductId >= 1 && p.ProductId <= 4 && p.ImageUrl != null && p.ImageUrl.StartsWith("https://placehold.co/")))
         {
             var sample = samples[item.ProductId];
             item.Name = sample.Name;

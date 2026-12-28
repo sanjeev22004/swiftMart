@@ -9,6 +9,7 @@ using System.IdentityModel.Tokens.Jwt;
 
 namespace SwiftMart.Web.Controllers
 {
+    [Authorize]
     public class OrderController : Controller
     {
         private readonly IOrderService _orderService;
@@ -17,13 +18,11 @@ namespace SwiftMart.Web.Controllers
             _orderService = orderService;
         }
 
-        [Authorize]
         public IActionResult OrderIndex()
         {
             return View();
         }
 
-        [Authorize]
         public async Task<IActionResult> OrderDetail(int orderId)
 		{
 			OrderHeaderDto orderHeaderDto = new OrderHeaderDto();
@@ -41,6 +40,8 @@ namespace SwiftMart.Web.Controllers
             return View(orderHeaderDto);
 		}
 
+        [Authorize(Roles = SD.RoleAdmin)]
+        [ValidateAntiForgeryToken]
         [HttpPost("OrderReadyForPickup")]
         public async Task<IActionResult> OrderReadyForPickup(int orderId)
         {
@@ -53,6 +54,8 @@ namespace SwiftMart.Web.Controllers
             return View();
         }
 
+        [Authorize(Roles = SD.RoleAdmin)]
+        [ValidateAntiForgeryToken]
         [HttpPost("CompleteOrder")]
         public async Task<IActionResult> CompleteOrder(int orderId)
         {
@@ -65,6 +68,8 @@ namespace SwiftMart.Web.Controllers
             return View();
         }
 
+        [Authorize(Roles = SD.RoleAdmin)]
+        [ValidateAntiForgeryToken]
         [HttpPost("CancelOrder")]
         public async Task<IActionResult> CancelOrder(int orderId)
         {
@@ -79,7 +84,7 @@ namespace SwiftMart.Web.Controllers
 
 
         [HttpGet]
-        public IActionResult GetAll(string status) 
+        public async Task<IActionResult> GetAll(string status)
         {
             IEnumerable<OrderHeaderDto> list;
             string userId = "";
@@ -87,7 +92,7 @@ namespace SwiftMart.Web.Controllers
             {
                 userId = User.Claims.Where(u => u.Type == JwtRegisteredClaimNames.Sub)?.FirstOrDefault()?.Value;
             }
-            ResponseDto response = _orderService.GetAllOrder(userId).GetAwaiter().GetResult();
+            ResponseDto response = await _orderService.GetAllOrder(userId);
             if (response != null && response.IsSuccess)
             {
                 list = JsonConvert.DeserializeObject<List<OrderHeaderDto>>(Convert.ToString(response.Result));

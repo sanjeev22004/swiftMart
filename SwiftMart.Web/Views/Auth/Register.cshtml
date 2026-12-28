@@ -1,34 +1,18 @@
-﻿@model RegistrationRequestDto
-
-<form method="post">
-    <div class="container border p-4">
-        <div class="row text-center p-3">
-            <h1>Register</h1>
-        </div>
-        <div class="row">
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="Email" class="form-control" placeholder="Email..." />
-                <span asp-validation-for="Email" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="Name" class="form-control" placeholder="Name..." />
-                <span asp-validation-for="Name" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="PhoneNumber" class="form-control" placeholder="Phone Number..." />
-                <span asp-validation-for="PhoneNumber" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <input asp-for="Password" class="form-control" placeholder="Password..." />
-                <span asp-validation-for="Password" class="text-danger" />
-            </div>
-            <div class="col-12 col-md-6 offset-md-3 pb-2">
-                <button type="submit" class="form-control btn btn-success" value="Submit">Register</button>
-            </div>
-        </div>
-    </div>
+@model RegistrationRequestDto
+@{ ViewData["Title"] = "Sign up"; }
+<form method="post" class="auth-panel">
+    <span class="eyebrow">SwiftMart</span>
+    <h1>Create an account</h1>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Name">Full name</label>
+    <input asp-for="Name" class="form-control" autocomplete="name" required />
+    <label asp-for="Email">Email address</label>
+    <input asp-for="Email" type="email" class="form-control" autocomplete="email" required />
+    <label asp-for="PhoneNumber">Phone number</label>
+    <input asp-for="PhoneNumber" type="tel" class="form-control" autocomplete="tel" required />
+    <label asp-for="Password"></label>
+    <input asp-for="Password" type="password" class="form-control" autocomplete="new-password" required minlength="6" aria-describedby="password-hint" />
+    <small id="password-hint">Use at least 6 characters, including uppercase, lowercase, a number and a symbol.</small>
+    <button class="btn-checkout">Create account</button>
+    <p>Already registered? <a asp-action="Login">Log in</a></p>
 </form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}

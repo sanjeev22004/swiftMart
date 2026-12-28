@@ -1,15 +1,15 @@
-﻿@if(TempData["error"]!=null){
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js" integrity="sha512-lbwH47l/tPXJYG9AcFNoJaTMhGvYWhVM9YI43CT+uteTRRaiLCui8snIgyAN8XWgNjNhCqlAUdzZptso6OCoFQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script type="text/javascript">
-        toastr.error('@TempData["error"]')
-        </script>
-}
-@if (TempData["success"] != null)
+@if (TempData["error"] is string error)
 {
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js" integrity="sha512-lbwH47l/tPXJYG9AcFNoJaTMhGvYWhVM9YI43CT+uteTRRaiLCui8snIgyAN8XWgNjNhCqlAUdzZptso6OCoFQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script type="text/javascript">
-        toastr.success('@TempData["success"]')
-    </script>
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+@if (TempData["success"] is string message)
+{
+    <div class="alert alert-success alert-dismissible" role="status">
+        @message
+        @if (message.Contains("Shopping Cart"))
+        {
+            <a class="alert-link" asp-controller="Cart" asp-action="CartIndex">View cart</a>
+        }
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+    </div>
 }

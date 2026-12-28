@@ -1,91 +1,61 @@
 @model IEnumerable<ProductDto>
-
-<!-- Promo Deal Banner -->
-<div class="promo-banner">
-    <h2>SwiftMart Quick Commerce</h2>
-    <p>Get tech gadgets, fresh food, and daily essentials delivered directly to your doorstep in just 10 minutes. Super fast, super fresh!</p>
-    <div class="promo-banner-badge">50% OFF</div>
-</div>
-
-<!-- Category Filters -->
-<div class="category-strip">
-    <button class="category-pill active" onclick="filterCategory('All')">
-        <i class="bi bi-grid-fill"></i> All Items
-    </button>
-    <button class="category-pill" onclick="filterCategory('Appetizer')">
-        <i class="bi bi-egg-fried"></i> Appetizers
-    </button>
-    <button class="category-pill" onclick="filterCategory('Entree')">
-        <i class="bi bi-journal-album"></i> Entrees
-    </button>
-    <button class="category-pill" onclick="filterCategory('Dessert')">
-        <i class="bi bi-cake"></i> Desserts
-    </button>
-    <button class="category-pill" onclick="filterCategory('Tech')">
-        <i class="bi bi-laptop"></i> Tech Gear
-    </button>
-</div>
-
-<!-- Products Grid -->
-<div class="container py-2">
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4" id="products-grid">
+@{
+    string? query = ViewBag.SearchPattern;
+    var categories = new Dictionary<string, (string Label, string Icon)> {
+        ["All"] = ("All items", "grid"), ["Appetizer"] = ("Appetizers", "egg-fried"),
+        ["Entree"] = ("Mains", "fire"), ["Dessert"] = ("Desserts", "cake2"),
+        ["Drink"] = ("Drinks", "cup-straw"), ["Tech"] = ("Tech", "headphones")
+    };
+}
+@if (string.IsNullOrWhiteSpace(query))
+{
+    <section class="food-hero">
+        <span class="eyebrow">The street food edit</span>
+        <h1>Big flavors.<br />Small bites.</h1>
+        <button type="button" class="hero-link" data-feature="Appetizer">Shop snacks <i class="bi bi-arrow-right"></i></button>
+    </section>
+}
+else
+{
+    <div class="results-heading">
+        <h1>Results for “@query”</h1>
+        <a asp-action="Index">Clear search</a>
+    </div>
+}
+<nav class="category-strip" aria-label="Filter products">
+    @foreach (var (category, info) in categories)
+    {
+        <button type="button" data-filter="@category" aria-pressed="@(category == "All" ? "true" : "false")">
+            <i class="bi bi-@info.Icon"></i>@info.Label
+        </button>
+    }
+</nav>
+<section id="catalog" aria-labelledby="catalog-title">
+    <div class="section-heading">
+        <h2 id="catalog-title">@(query == null ? "Explore the store" : "Best matches")</h2>
+        <span id="product-count" aria-live="polite">@Model.Count() items</span>
+    </div>
+    <div class="shop-grid">
         @foreach (var product in Model)
         {
-            <div class="col product-item" data-category="@product.CategoryName">
-                <div class="product-card">
-                    <div class="product-image-container">
-                        <img src="@product.ImageUrl" class="product-card-img" alt="@product.Name" />
-                        <div class="delivery-time-tag">
-                            <i class="bi bi-stopwatch-fill"></i> 12 MINS
-                        </div>
-                    </div>
-                    <div class="product-card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h3 class="product-card-title m-0">@product.Name</h3>
-                            <span class="badge bg-light text-dark border">@product.CategoryName</span>
-                        </div>
-                        <p class="product-card-desc">@Html.Raw(product.Description)</p>
-                        
-                        <div class="product-card-footer mt-auto pt-2">
-                            <div class="product-price">@string.Format("{0:c}", product.Price)</div>
-                            
-                            <form asp-action="ProductDetails" method="post">
-                                <input type="hidden" name="ProductId" value="@product.ProductId" />
-                                <input type="hidden" name="Count" value="1" />
-                                <button type="submit" class="quick-add-btn">ADD</button>
-                            </form>
-                        </div>
-                        <a asp-action="ProductDetails" asp-route-productId="@product.ProductId" class="details-link">
-                            View details <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
+            <article class="product-item" data-category="@product.CategoryName">
+                <a class="product-link" asp-action="ProductDetails" asp-route-productId="@product.ProductId">
+                    <img src="@product.ImageUrl" alt="@product.Name" />
+                    <span class="product-type">@product.CategoryName</span>
+                    <h3>@product.Name</h3>
+                </a>
+                <p>@product.Description</p>
+                <div class="product-base">
+                    <strong>@product.Price.ToString("C")</strong>
+                    <form method="post" action="@Url.Action("ProductDetails", new { productId = product.ProductId })">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="ProductId" value="@product.ProductId" />
+                        <input type="hidden" name="Count" value="1" />
+                        <button type="submit" aria-label="Add @product.Name to cart"><i class="bi bi-plus-lg"></i> Add</button>
+                    </form>
                 </div>
-            </div>
+            </article>
         }
     </div>
-</div>
-
-@section Scripts {
-    <script>
-        function filterCategory(category) {
-            // Update active pill styling
-            const pills = document.querySelectorAll('.category-pill');
-            pills.forEach(pill => pill.classList.remove('active'));
-            
-            // Find clicked button
-            const clicked = Array.from(pills).find(p => p.textContent.includes(category) || (category === 'All' && p.textContent.includes('All')));
-            if (clicked) clicked.classList.add('active');
-            
-            // Filter elements
-            const items = document.querySelectorAll('.product-item');
-            items.forEach(item => {
-                const cat = item.getAttribute('data-category');
-                if (category === 'All' || cat === category) {
-                    item.style.display = 'block';
-                } else {
-                    item.style.display = 'none';
-                }
-            });
-        }
-    </script>
-}
+    <p id="empty-category" hidden>No items in this category. Choose another filter to continue.</p>
+</section>

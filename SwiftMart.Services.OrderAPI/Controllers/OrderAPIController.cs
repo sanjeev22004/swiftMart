@@ -83,8 +83,8 @@ namespace SwiftMart.Services.OrderAPI.Controllers
             try
             {
                 OrderHeaderDto orderHeaderDto = _mapper.Map<OrderHeaderDto>(cartDto.CartHeader);
-                orderHeaderDto.OrderTime = DateTime.Now;
-                orderHeaderDto.Status = SD.Status_Pending;
+                orderHeaderDto.OrderTime = DateTime.UtcNow;
+                orderHeaderDto.Status = _configuration.GetValue<bool>("DemoMode") ? "Demo" : SD.Status_Pending;
                 orderHeaderDto.OrderDetails = _mapper.Map<IEnumerable<OrderDetailsDto>>(cartDto.CartDetails);
                 orderHeaderDto.OrderTotal = Math.Round(orderHeaderDto.OrderTotal, 2);
                 OrderHeader orderCreated = _db.OrderHeaders.Add(_mapper.Map<OrderHeader>(orderHeaderDto)).Entity;
