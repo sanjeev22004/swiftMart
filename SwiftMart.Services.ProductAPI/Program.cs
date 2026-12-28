@@ -85,13 +85,29 @@ app.Run();
 
 void ApplyMigration()
 {
-    using (var scope = app.Services.CreateScope())
-    {
-        var _db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    bool firstInstall = db.Database.GetPendingMigrations().Contains("20260628160026_InitialPostgres");
+    db.Database.Migrate();
 
-        if (_db.Database.GetPendingMigrations().Count() > 0)
+    // Only customize a brand-new demo database, before Search indexes its catalog.
+    if (firstInstall && app.Configuration.GetValue<bool>("DemoMode"))
+    {
+        var samples = new Dictionary<int, (string Name, string Description)>
         {
-            _db.Database.Migrate();
+            [1] = ("Samosa", "Crisp pastry filled with spiced potato and peas, served with mint chutney."),
+            [2] = ("Paneer Butter Masala", "Cubes of paneer simmered in a creamy tomato and fenugreek sauce."),
+            [3] = ("Gajar Halwa", "Slow-cooked carrots with milk, cardamom and a sprinkle of pistachios."),
+            [4] = ("Kadhi Pakora", "Golden fritters in a tangy yogurt curry tempered with cumin and chillies.")
+        };
+        foreach (var item in db.Products.Where(p => p.ProductId >= 1 && p.ProductId <= 4))
+        {
+            var sample = samples[item.ProductId];
+            item.Name = sample.Name;
+            item.Description = sample.Description;
+            item.ImageUrl = $"/ProductImages/{item.ProductId}.jpg";
+            if (item.ProductId == 2) item.CategoryName = "Entree";
         }
+        db.SaveChanges();
     }
 }

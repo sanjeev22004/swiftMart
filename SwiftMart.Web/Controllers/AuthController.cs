@@ -4,7 +4,6 @@ using SwiftMart.Web.Utility;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Newtonsoft.Json;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -54,50 +53,30 @@ namespace SwiftMart.Web.Controllers
         [HttpGet]
         public IActionResult Register()
         {
-            var roleList = new List<SelectListItem>()
-            {
-                new SelectListItem{Text=SD.RoleAdmin,Value=SD.RoleAdmin},
-                new SelectListItem{Text=SD.RoleCustomer,Value=SD.RoleCustomer},
-            };
-
-            ViewBag.RoleList = roleList;
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegistrationRequestDto obj)
         {
-            ResponseDto result = await _authService.RegisterAsync(obj);
-            ResponseDto assingRole;
+            if (!ModelState.IsValid) return View(obj);
 
-            if(result!=null && result.IsSuccess)
+            obj.Role = SD.RoleCustomer;
+            var result = await _authService.RegisterAsync(obj);
+            if (result?.IsSuccess == true)
             {
-                if (string.IsNullOrEmpty(obj.Role))
-                {
-                    obj.Role = SD.RoleCustomer;
-                }
-                assingRole = await _authService.AssignRoleAsync(obj);
-                if (assingRole!=null && assingRole.IsSuccess)
+                var role = await _authService.AssignRoleAsync(obj);
+                if (role?.IsSuccess == true)
                 {
                     TempData["success"] = "Registration Successful";
                     return RedirectToAction(nameof(Login));
                 }
+                result = role;
             }
-            else
-            {
-                TempData["error"] = result.Message;
-            }
-
-            var roleList = new List<SelectListItem>()
-            {
-                new SelectListItem{Text=SD.RoleAdmin,Value=SD.RoleAdmin},
-                new SelectListItem{Text=SD.RoleCustomer,Value=SD.RoleCustomer},
-            };
-
-            ViewBag.RoleList = roleList;
+            TempData["error"] = result?.Message ?? "Could not complete registration.";
             return View(obj);
         }
-
 
         public async Task<IActionResult> Logout()
         {

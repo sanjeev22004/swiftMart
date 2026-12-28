@@ -9,23 +9,24 @@ using System.IdentityModel.Tokens.Jwt;
 
 namespace SwiftMart.Web.Controllers
 {
+    [Authorize]
     public class CartController : Controller
     {
+        private readonly IConfiguration _configuration;
         private readonly ICartService _cartService;
         private readonly IOrderService _orderService;
-        public CartController(ICartService cartService, IOrderService orderService)
+        public CartController(ICartService cartService, IOrderService orderService, IConfiguration configuration)
         {
+            _configuration = configuration;
             _cartService = cartService;
             _orderService = orderService;
         }
 
-        [Authorize]
         public async Task<IActionResult> CartIndex()
         {
             return View(await LoadCartDtoBasedOnLoggedInUser());
         }
 
-        [Authorize]
         public async Task<IActionResult> Checkout()
         {
             return View(await LoadCartDtoBasedOnLoggedInUser());
@@ -35,6 +36,11 @@ namespace SwiftMart.Web.Controllers
         public async Task<IActionResult> Checkout(CartDto cartDto)
         {
 
+            if (_configuration.GetValue<bool>("DemoMode"))
+            {
+                TempData["error"] = "Checkout is disabled for this demo.";
+                return RedirectToAction(nameof(CartIndex));
+            }
             CartDto cart = await LoadCartDtoBasedOnLoggedInUser();
             cart.CartHeader.Phone = cartDto.CartHeader.Phone;
             cart.CartHeader.Email = cartDto.CartHeader.Email;

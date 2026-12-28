@@ -40,7 +40,7 @@ namespace SwiftMart.Services.ProductAPI.Controllers
         {
             try
             {
-                IEnumerable<Product> objList = _db.Products.ToList();
+                IEnumerable<Product> objList = _db.Products.OrderBy(p => p.ProductId).ToList();
                 _response.Result = _mapper.Map<IEnumerable<ProductDto>>(objList);
             }
             catch (Exception ex)
@@ -81,7 +81,7 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                 if (ProductDto.Image != null)
                 {
                     string fileName = product.ProductId + Path.GetExtension(ProductDto.Image.FileName);
-                    string filePath = @"wwwroot\ProductImages\" + fileName;
+                    string filePath = Path.Combine("wwwroot", "ProductImages", fileName);
 
                     //I have added the if condition to remove the any image with same name if that exist in the folder by any change
                         var directoryLocation = Path.Combine(Directory.GetCurrentDirectory(), filePath);
@@ -96,7 +96,7 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                     {
                         ProductDto.Image.CopyTo(fileStream);
                     }
-                    var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host.Value}{HttpContext.Request.PathBase.Value}";
+                    var baseUrl = _configuration["ProductImageBaseUrl"] ?? $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
                     product.ImageUrl = baseUrl+ "/ProductImages/"+ fileName;
                     product.ImageLocalPath = filePath;
                 }
@@ -142,13 +142,13 @@ namespace SwiftMart.Services.ProductAPI.Controllers
                     }
 
                     string fileName = product.ProductId + Path.GetExtension(ProductDto.Image.FileName);
-                    string filePath = @"wwwroot\ProductImages\" + fileName;
+                    string filePath = Path.Combine("wwwroot", "ProductImages", fileName);
                     var filePathDirectory = Path.Combine(Directory.GetCurrentDirectory(), filePath);
                     using (var fileStream = new FileStream(filePathDirectory, FileMode.Create))
                     {
                         ProductDto.Image.CopyTo(fileStream);
                     }
-                    var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host.Value}{HttpContext.Request.PathBase.Value}";
+                    var baseUrl = _configuration["ProductImageBaseUrl"] ?? $"{Request.Scheme}://{Request.Host}{Request.PathBase}";
                     product.ImageUrl = baseUrl + "/ProductImages/" + fileName;
                     product.ImageLocalPath = filePath;
                 }

@@ -84,6 +84,7 @@ void ApplyMigrationAndSync(WebApplication webApp)
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Error during startup migration/sync: {ex.Message}");
+        webApp.Logger.LogCritical(ex, "Search migration or initial indexing failed");
+        throw;
     }
 }

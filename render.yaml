@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: swiftmart-v2
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: feature/SwiftMart-Mircoservices-V2.0.1
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: swiftmart-v2-db
+          property: connectionString
+      - key: PGPASSWORD
+        fromDatabase:
+          name: swiftmart-v2-db
+          property: password
+      - key: ApiSettings__Secret
+        generateValue: true
+
+databases:
+  - name: swiftmart-v2-db
+    databaseName: swiftmart
+    user: swiftmart
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    ipAllowList: []

@@ -79,41 +79,8 @@ app.MapControllers();
 ApplyMigration();
 app.Run();
 
-
 void ApplyMigration()
 {
-    using (var scope = app.Services.CreateScope())
-    {
-        var _db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-        EnsureDatabaseCreated(connectionString);
-
-        if (_db.Database.GetPendingMigrations().Count() > 0)
-        {
-            _db.Database.Migrate();
-        }
-    }
-}
-
-void EnsureDatabaseCreated(string connectionString)
-{
-    var connectionBuilder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
-    var targetDatabase = connectionBuilder.Database;
-    connectionBuilder.Database = "postgres";
-    
-    using (var connection = new Npgsql.NpgsqlConnection(connectionBuilder.ConnectionString))
-    {
-        connection.Open();
-        using (var checkCmd = new Npgsql.NpgsqlCommand($"SELECT 1 FROM pg_database WHERE datname = '{targetDatabase}'", connection))
-        {
-            var exists = checkCmd.ExecuteScalar();
-            if (exists == null)
-            {
-                using (var createCmd = new Npgsql.NpgsqlCommand($"CREATE DATABASE \"{targetDatabase}\"", connection))
-                {
-                    createCmd.ExecuteNonQuery();
-                }
-            }
-        }
-    }
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
 }

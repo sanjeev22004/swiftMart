@@ -1,0 +1,10 @@
+*
+!SwiftMart.Services.*API/
+!SwiftMart.Web/
+!deploy/
+**/bin/
+**/obj/
+**/.env*
+**/Properties/
+**/*.user
+**/*.pfx

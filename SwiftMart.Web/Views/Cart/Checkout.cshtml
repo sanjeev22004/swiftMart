@@ -1,4 +1,8 @@
 @model CartDto
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    bool demo = Configuration.GetValue<bool>("DemoMode");
+}
 
 <form method="post">
     <input asp-for="CartHeader.UserId" hidden />
@@ -80,8 +84,8 @@
                         <div class="row">
 
                             <div class="col-12 ">
-                                <button type="submit" class="btn btn-success form-control ">
-                                    <span>Place Order</span>
+                                <button type="submit" class="btn btn-success form-control" disabled="@demo">
+                                    <span>@(demo ? "Checkout disabled in demo" : "Place Order")</span>
                                 </button>
                             </div>
                         </div>
