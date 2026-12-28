@@ -10,25 +10,12 @@ if [[ -n ${NEON_DATABASE_URL:-} ]]; then
         exit 1
     fi
     [[ $NEON_HOST == *.neon.tech && $NEON_HOST != *-pooler.* ]] || { echo "Use the direct Neon endpoint" >&2; exit 1; }
-    if [[ -n ${DATABASE_URL:-} ]]; then bash copy-db.sh; fi
     export ConnectionStrings__DefaultConnection="Host=$NEON_HOST;Database=$NEON_DB;Username=$NEON_USER;SSL Mode=VerifyFull;Timeout=30;Maximum Pool Size=8"
     export PGPASSWORD="$NEON_PASSWORD"
     unset NEON_USER NEON_PASSWORD NEON_HOST NEON_DB NEON_DATABASE_URL DATABASE_URL
     echo "Using Neon PostgreSQL with verified TLS."
 fi
 
-# Render supplies an internal postgres URL. Npgsql reads the unescaped
-# password from PGPASSWORD, so never interpolate URL credentials into SQL.
-if [[ -z ${ConnectionStrings__DefaultConnection:-} && -n ${DATABASE_URL:-} ]]; then
-    : "${PGPASSWORD:?Set the database password from Render}"
-    if [[ $DATABASE_URL =~ ^postgres(ql)?://([a-zA-Z0-9_-]+):.*@([a-zA-Z0-9.-]+)(:([0-9]+))?/([a-zA-Z0-9_-]+)(\?.*)?$ ]]; then
-        export ConnectionStrings__DefaultConnection="Host=${BASH_REMATCH[3]};Port=${BASH_REMATCH[5]:-5432};Database=${BASH_REMATCH[6]};Username=${BASH_REMATCH[2]}"
-    else
-        echo "Unexpected internal Render database URL format" >&2
-        exit 1
-    fi
-    unset DATABASE_URL
-fi
 : "${ConnectionStrings__DefaultConnection:?Set the Npgsql connection string for an existing database}"
 : "${ApiSettings__Secret:?Set a random JWT signing key}"
 if (( ${#ApiSettings__Secret} < 32 )); then

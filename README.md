@@ -2,11 +2,9 @@
 
 [Open the live demo](https://swiftmart-v2.onrender.com/) · [Check service health](https://swiftmart-v2.onrender.com/healthz)
 
-The free instance can take about a minute to wake up. Use sample details only. Payments are disabled in this demo.
+The demo runs on Render Free with Neon PostgreSQL in Singapore. The free instance can take a few minutes to wake up. Use sample details only. Payments are disabled in this demo.
 
 SwiftMart is a quick-commerce storefront built with ASP.NET Core MVC, five .NET 8 APIs and PostgreSQL. Browse the catalog by category, search by meaning, and sign in to manage a cart and view orders.
-
-*Storefront from the initial Render release*
 
 ![SwiftMart storefront with category filters, product photos, prices and Add buttons](docs/storefront.jpg)
 
@@ -43,29 +41,18 @@ Use **one Docker web service** and one PostgreSQL database. The storefront liste
 
 ### Render web service with Neon Free
 
-For a new installation, create a [Neon Free](https://neon.com/pricing) project near your Render service. In Neon, open **Connect**, turn **Connection pooling** off and copy the direct PostgreSQL URL. In Render, create a Docker web service from this branch. Set `NEON_DATABASE_URL` to the URL alone and `ApiSettings__Secret` to a random signing key. Omit `DATABASE_URL` and `PGPASSWORD` for a new installation. The container verifies the server certificate and uses Npgsql connection pooling.
+1. Create a dedicated [Neon Free](https://neon.com/pricing) project near your Render service. In Neon, open **Connect**, turn **Connection pooling** off and copy the direct PostgreSQL URL.
+2. In [Render](https://dashboard.render.com/), choose **New → Blueprint**. Select this branch and [render.yaml](render.yaml). Verify the proposed Docker web service is on the Free plan in Singapore.
+3. Set the private variable `NEON_DATABASE_URL` to the URL alone, without a shell command or quotes. The Blueprint generates the signing key. The container checks the TLS certificate and uses Npgsql connection pooling.
+4. After deploying, look for `Using Neon PostgreSQL with verified TLS.` and the startup messages for the five APIs and SwiftMart.Web. Check `/healthz` and run the demo steps above.
 
-### Move an existing Render database to Neon
-
-1. Back up the source and pause writes during the transfer. Use an empty Neon database reserved for SwiftMart. Keep the original Render database and the existing service variables intact.
-2. In the web service's **Environment** settings add `NEON_DATABASE_URL` as above and choose **Save, rebuild and deploy** with the latest branch commit.
-3. [The transfer script](deploy/copy-db.sh) copies public tables and sequences from the private Render database in one restore transaction. It compares table counts and row contents before application migrations. It refuses an unmarked, nonempty destination.
-4. Look for `All SwiftMart tables and row contents verified on Neon.` and `Using Neon PostgreSQL with verified TLS.` in the service logs. Check `/healthz`, sign in with an existing customer and verify the catalog, cart and order history before resuming writes. A verification marker skips the import on subsequent starts.
-5. Once verified, remove the old database references from the Blueprint and service environment. Keep the source backup. If verification fails, keep writes paused, investigate the logs and use a fresh empty target for any retry. Never paste the connection URL into source code, screenshots or issue reports.
-
-### Temporary demo with a Render Blueprint
-
-1. In [Render](https://dashboard.render.com/), choose **New → Blueprint**. Select this repository and the branch above, then use [render.yaml](render.yaml).
-2. Review the proposed `swiftmart-v2` web service and `swiftmart-v2-db` database in Singapore. Both should show the Free plan. The Blueprint creates a signing key and supplies the internal database URL and password automatically.
-3. Apply the Blueprint. Check the logs for all five APIs followed by `SwiftMart.Web`. Open `/healthz`, then repeat the catalog and cart checks above.
-
-**The free Render database expires after 30 days.** Use sample data only. For a longer-lived demo, use an external database such as [Neon Free](https://neon.com/pricing) within its usage limits.
+The Blueprint does not provision a Render database. The [one-time transfer](deploy/copy-db.sh) used for the original deployment is excluded from the app image. Normal starts only run pending migrations and refresh search data. Neon Free has usage limits. Check the project dashboard periodically and keep backups of any data you need.
 
 ### Existing Docker service or external PostgreSQL
 
 Select the branch above, the repository root as the build context, `./Dockerfile` as the Dockerfile path and `/healthz` as the health check. Leave the Docker command empty. Use a dedicated PostgreSQL database and its direct endpoint. The role needs permission to create and alter tables in its schema. Back up existing data before deployment.
 
-Set these variables in the service dashboard. Use this alternative only when `NEON_DATABASE_URL` is unset. An explicit Npgsql connection string takes precedence over the Blueprint database.
+Set these variables in the service dashboard. Use this alternative only when `NEON_DATABASE_URL` is unset. For a manual Render deployment with Neon, use the direct URL and set the signing key yourself.
 
 | Environment variable | Value |
 | --- | --- |
