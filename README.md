@@ -1,5 +1,9 @@
 # SwiftMart
 
+[Open the live demo](https://swiftmart-v2.onrender.com/) · [Check service health](https://swiftmart-v2.onrender.com/healthz)
+
+The free instance can take about a minute to wake up. Use sample details only. Payments are disabled in this demo.
+
 SwiftMart is a quick-commerce storefront built with ASP.NET Core MVC, five .NET 8 APIs and PostgreSQL. Browse the catalog by category, search by meaning, and sign in to manage a cart and view orders.
 
 ![SwiftMart storefront with category filters, product photos, prices and Add buttons](docs/storefront.jpg)
